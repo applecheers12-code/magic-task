@@ -33,6 +33,8 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Star
@@ -184,6 +186,7 @@ fun HomeScreen(
                 ) {
                     SnowyOwlCanvas(
                         mood = uiState.snowyMood,
+                        growthStage = uiState.snowyGrowthStage,
                         size = 180.dp,
                     )
 
@@ -208,7 +211,24 @@ fun HomeScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Clean 12-Stage Weekly Growth Badge Pill
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
+                        modifier = Modifier.testTag("snowy_stage_pill"),
+                    ) {
+                        Text(
+                            text = "Stage ${uiState.snowyGrowthStage.stageNumber}/12 · ${uiState.snowyGrowthStage.displayName}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     // Compact 7-day Rainbow Streak Bar (M T W T F S S)
                     RainbowWeekStrip(
@@ -246,7 +266,7 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Icon(
-                                    imageVector = if (uiState.bedtimeMode) Icons.Rounded.Bedtime else Icons.Rounded.NotificationsActive,
+                                    imageVector = if (uiState.bedtimeMode) Icons.Rounded.MusicNote else Icons.Rounded.NotificationsActive,
                                     contentDescription = null,
                                     tint = if (uiState.bedtimeMode) MaterialTheme.colorScheme.secondary else StardustGold,
                                     modifier = Modifier.size(22.dp),
@@ -488,19 +508,32 @@ private fun SimpleMagicTaskCard(
                 modifier = Modifier.weight(1f),
             )
 
-            // Clean minimal care hint only for Weekend Playtime / Vitamins
+            // Clean minimal care hint only for Weekend Playtime / Heart Vitamins
             if (careType != CareType.FEED) {
-                val pillBg = if (careType == CareType.PLAYTIME) SoftLilac else ButtercreamGold
+                val pillBg = if (careType == CareType.PLAYTIME) SoftLilac else Color(0xFFFFE4EC)
+                val pillIcon = if (careType == CareType.PLAYTIME) Icons.Rounded.MusicNote else Icons.Rounded.Favorite
+                val pillIconTint = if (careType == CareType.PLAYTIME) EnchantedViolet else Color(0xFFF43F5E)
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = pillBg,
                 ) {
-                    Text(
-                        text = careType.shortHint,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = DeepIndigoInk,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = pillIcon,
+                            contentDescription = null,
+                            tint = pillIconTint,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = careType.shortHint,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = DeepIndigoInk,
+                        )
+                    }
                 }
             }
         }

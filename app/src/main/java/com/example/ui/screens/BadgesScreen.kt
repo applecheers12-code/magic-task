@@ -1,12 +1,14 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,12 +19,15 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -45,17 +51,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.BadgeProgress
+import com.example.data.SnowyMood
 import com.example.ui.MagicTaskUiState
+import com.example.ui.components.SnowyOwlCanvas
 import com.example.ui.components.TaskIconBadge
 import com.example.ui.theme.ButtercreamGold
 import com.example.ui.theme.DeepIndigoInk
 import com.example.ui.theme.RainbowSpectrum
 import com.example.ui.theme.RainbowTeal
+import com.example.ui.theme.SoftLilac
 import com.example.ui.theme.StardustGold
+import com.example.ui.theme.VividRainbowGradient
 
 @Composable
 fun BadgesScreen(
     uiState: MagicTaskUiState,
+    onReplayWeeklyEvolution: () -> Unit,
     onSignOutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -164,6 +175,96 @@ fun BadgesScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                    }
+                }
+            }
+
+            // Snowy's 12-Stage Weekly Growth Card
+            item(span = { GridItemSpan(maxLineSpan) }, key = "weekly_growth_card") {
+                val stage = uiState.snowyGrowthStage
+                val ratio = if (uiState.weeklyTotalCount > 0) {
+                    (uiState.weeklyCompletedCount.toFloat() / uiState.weeklyTotalCount.toFloat()).coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                    border = BorderStroke(
+                        width = if (uiState.isWeekComplete) 1.8.dp else 1.dp,
+                        color = if (uiState.isWeekComplete) StardustGold else MaterialTheme.colorScheme.outline,
+                    ),
+                    shadowElevation = 2.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("weekly_growth_card"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        SnowyOwlCanvas(
+                            mood = if (uiState.isWeekComplete) SnowyMood.WEEKEND_PLAY else SnowyMood.FED,
+                            growthStage = stage,
+                            size = 76.dp,
+                        )
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = "Stage ${stage.stageNumber}/12 · ${stage.displayName}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.badges_weekly_progress,
+                                    uiState.weeklyCompletedCount,
+                                    uiState.weeklyTotalCount,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(8.dp)
+                                    .clip(CircleShape)
+                                    .background(SoftLilac),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(ratio.coerceAtLeast(0.05f))
+                                        .fillMaxHeight()
+                                        .clip(CircleShape)
+                                        .background(Brush.horizontalGradient(VividRainbowGradient)),
+                                )
+                            }
+                            if (uiState.isWeekComplete) {
+                                FilledTonalButton(
+                                    onClick = onReplayWeeklyEvolution,
+                                    modifier = Modifier
+                                        .padding(top = 2.dp)
+                                        .testTag("replay_growth_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(modifier = Modifier.size(4.dp))
+                                    Text(stringResource(R.string.replay_growth_button))
+                                }
+                            }
                         }
                     }
                 }

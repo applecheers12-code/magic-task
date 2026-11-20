@@ -41,6 +41,36 @@ enum class SnowyMood {
     SLEEPY,
 }
 
+enum class SnowyGrowthStage(
+    val stageNumber: Int,
+    val displayName: String,
+    val stageCaption: String,
+) {
+    STAGE_1_DREAMY_EGG(1, "Dreamy Egg", "A cozy magical egg waiting to hatch"),
+    STAGE_2_WIGGLING_EGG(2, "Wiggling Egg", "The egg is wiggling with stardust!"),
+    STAGE_3_CRACKING_EGG(3, "Cracking Egg", "Golden cracks are glowing on the shell!"),
+    STAGE_4_PEEKING_OUT(4, "Peeking Out", "Tiny Snowy is peeking out!"),
+    STAGE_5_TINY_HATCHLING(5, "Tiny Hatchling", "Snowy just hatched!"),
+    STAGE_6_FLUFFY_BABY(6, "Fluffy Baby Owlet", "Growing soft baby feathers!"),
+    STAGE_7_WING_SPROUT(7, "Little Wing Sprout", "Tiny rainbow wings are sprouting!"),
+    STAGE_8_CURIOUS_FLEDGLING(8, "Curious Fledgling", "Growing taller little by little!"),
+    STAGE_9_FAIRY_OWL(9, "Fluttering Fairy Owl", "Fluttering with rainbow magic!"),
+    STAGE_10_STARLIGHT_OWL(10, "Starlight Owl", "Glowing with a golden star gem!"),
+    STAGE_11_RAINBOW_GUARDIAN(11, "Rainbow Guardian", "Almost at full strength!"),
+    STAGE_12_MAJESTIC_STRONG(12, "Bigger & Stronger!", "Majestic Snowy unlocked the Star Crown!");
+
+    companion object {
+        fun fromWeeklyProgress(completed: Int, total: Int): SnowyGrowthStage {
+            if (total <= 0 || completed <= 0) return STAGE_1_DREAMY_EGG
+            if (completed >= total) return STAGE_12_MAJESTIC_STRONG
+            val ratio = (completed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+            // Maps (0, 1) evenly across stages 2..11 (indices 1..10)
+            val index = (1 + (ratio * 10f).toInt()).coerceIn(1, 10)
+            return entries[index]
+        }
+    }
+}
+
 @Keep
 @IgnoreExtraProperties
 data class UserProfile(

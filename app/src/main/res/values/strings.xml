@@ -17,10 +17,10 @@
     <string name="stardust_cd">Total Stardust points</string>
     <string name="task_done_cd">Task completed</string>
     <string name="home_empty_tasks">No tasks scheduled for this day yet. Tap Tasks to add one for Snowy!</string>
-    <string name="clock_dialog_desc">At 9:00 PM UK time, Snowy reminds you if no tasks are done yet. At 9:50 PM UK time, Snowy gets sleepy and says good night.</string>
-    <string name="clock_voice_reminders">Magical Voice Reminders</string>
+    <string name="clock_dialog_desc">At 9:00 PM UK time, Snowy reminds you if no tasks are done yet. At 9:50 PM UK time, Snowy plays a soft lullaby chime (voice off) and blinks sleepily.</string>
+    <string name="clock_voice_reminders">Magical Chimes &amp; 9 PM Reminder</string>
     <string name="clock_preview_9pm">Preview 9:00 PM Feeding Sound</string>
-    <string name="clock_preview_950pm">Preview 9:50 PM Bedtime Owl</string>
+    <string name="clock_preview_950pm">Preview 9:50 PM Bedtime Lullaby</string>
     <string name="clock_return_live">Return to Live UK Time</string>
     <string name="clock_live_button">Live</string>
 
@@ -46,15 +46,24 @@
     <string name="editor_days_label">Days</string>
     <string name="editor_stardust_label">Stardust</string>
 
-    <!-- Badges Screen -->
+    <!-- Badges Screen & Weekly Growth -->
     <string name="badges_title">Badges</string>
     <string name="badges_stardust_label">Stardust</string>
     <string name="badges_rainbow_week_label">Rainbow Days</string>
+    <string name="badges_weekly_progress">%1$d / %2$d weekly tasks completed</string>
+    <string name="replay_growth_button">Replay Growth</string>
     <string name="badges_empty_state">Complete tasks to unlock Snowy\'s magical badges!</string>
     <string name="badge_earned_count">Earned %1$d×</string>
     <string name="badge_not_earned_yet">Ready to unlock</string>
     <string name="badge_detail_earned">Earned %1$d times by completing %2$s (%3$d Stardust total)!</string>
     <string name="badge_detail_locked">Complete \"%1$s\" to unlock this magical badge for Snowy!</string>
+
+    <!-- Celebration & Weekly Evolution Dialogs -->
+    <string name="badge_earned_heading">Badge Earned!</string>
+    <string name="evolution_title">Snowy Grew Up!</string>
+    <string name="action_yay">Yay!</string>
+    <string name="action_hooray">Hooray!</string>
+    <string name="action_replay">Replay</string>
 
     <!-- Common Actions -->
     <string name="action_save">Save</string>

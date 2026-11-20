@@ -5,32 +5,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Home
@@ -44,7 +31,6 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -56,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,22 +53,20 @@ import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.auth.signOutFromGoogle
-import com.example.ui.CelebrationBanner
+import com.example.ui.CelebrationEvent
 import com.example.ui.MagicTaskViewModel
+import com.example.ui.components.BadgeEarnedCartoonDialog
 import com.example.ui.components.StardustBurstOverlay
 import com.example.ui.components.StardustSkyBackground
+import com.example.ui.components.WeeklyEvolutionDialog
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.BadgesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.TasksManageScreen
-import com.example.ui.theme.ButtercreamGold
-import com.example.ui.theme.DeepIndigoInk
 import com.example.ui.theme.MagicTaskTheme
-import com.example.ui.theme.StardustGold
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
-import kotlinx.coroutines.delay
 
 enum class MagicTab(
     val route: String,
@@ -145,19 +128,12 @@ private fun MagicTaskSignedInShell(uid: String) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     var currentTab by rememberSaveable { mutableStateOf(MagicTab.HOME) }
-    var activeCelebration by remember { mutableStateOf<CelebrationBanner?>(null) }
+    var activeCelebration by remember { mutableStateOf<CelebrationEvent?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(viewModel) {
-        viewModel.celebrationEvents.collect { banner ->
-            activeCelebration = banner
-        }
-    }
-
-    LaunchedEffect(activeCelebration?.triggerId) {
-        if (activeCelebration != null) {
-            delay(2_200L)
-            activeCelebration = null
+        viewModel.celebrationEvents.collect { event ->
+            activeCelebration = event
         }
     }
 
@@ -267,6 +243,7 @@ private fun MagicTaskSignedInShell(uid: String) {
                                 )
                                 MagicTab.BADGES -> BadgesScreen(
                                     uiState = uiState,
+                                    onReplayWeeklyEvolution = viewModel::replayWeeklyEvolution,
                                     onSignOutClick = {
                                         signOutFromGoogle(
                                             credentialManager = credentialManager,
@@ -279,51 +256,18 @@ private fun MagicTaskSignedInShell(uid: String) {
                     }
                 }
 
-                // Joyful Stardust Burst & Floating Virtual Badge Toast Overlay
+                // Joyful Stardust Burst & Cartoon Reward / 12-Stage Weekly Evolution Dialogs
                 StardustBurstOverlay(triggerId = activeCelebration?.triggerId)
 
-                AnimatedVisibility(
-                    visible = activeCelebration != null,
-                    enter = fadeIn() + slideInVertically { -it },
-                    exit = fadeOut() + slideOutVertically { -it },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .statusBarsPadding()
-                        .padding(top = 12.dp, start = 20.dp, end = 20.dp),
-                ) {
-                    activeCelebration?.let { banner ->
-                        Surface(
-                            shape = RoundedCornerShape(24.dp),
-                            color = ButtercreamGold,
-                            border = BorderStroke(1.5.dp, StardustGold),
-                            shadowElevation = 6.dp,
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.AutoAwesome,
-                                    contentDescription = null,
-                                    tint = StardustGold,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                                Column {
-                                    Text(
-                                        text = "${banner.title} (+${banner.stardustDelta})",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = DeepIndigoInk,
-                                    )
-                                    Text(
-                                        text = banner.subtitle,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = DeepIndigoInk,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                when (val event = activeCelebration) {
+                    is CelebrationEvent.TaskBadge -> BadgeEarnedCartoonDialog(
+                        event = event,
+                        onDismiss = { activeCelebration = null },
+                    )
+                    is CelebrationEvent.WeeklyEvolution -> WeeklyEvolutionDialog(
+                        onDismiss = { activeCelebration = null },
+                    )
+                    null -> Unit
                 }
             }
         }

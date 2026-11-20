@@ -60,6 +60,16 @@ class MagicSoundEngine(context: Context) {
         }
     }
 
+    fun playWeeklyEvolutionFanfare() {
+        scope.launch {
+            playMelody(
+                notesHz = listOf(523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0),
+                noteDurationMs = 150,
+                volume = 0.30,
+            )
+        }
+    }
+
     fun playFeedingReminder() {
         scope.launch {
             playMelody(
@@ -72,15 +82,16 @@ class MagicSoundEngine(context: Context) {
         }
     }
 
+    /**
+     * 9:50 PM UK Bedtime: soft descending lullaby chime ONLY (no spoken voice).
+     */
     fun playBedtimeLullaby() {
         scope.launch {
             playMelody(
-                notesHz = listOf(783.99, 659.25, 587.33, 523.25), // G5, E5, D5, C5 soft lullaby
-                noteDurationMs = 260,
-                volume = 0.26,
+                notesHz = listOf(783.99, 659.25, 587.33, 523.25), // G5, E5, D5, C5 soft lullaby chime
+                noteDurationMs = 300,
+                volume = 0.24,
             )
-            delay(220)
-            speakText("Your owl needs to nap. You too. Go brush your teeth. Good night.")
         }
     }
 
@@ -111,9 +122,8 @@ class MagicSoundEngine(context: Context) {
             val offset = noteIndex * samplesPerNote
             for (i in 0 until samplesPerNote) {
                 val t = i.toDouble() / sampleRate
-                // Bell-like envelope: crisp attack + smooth exponential decay
                 val attack = if (i < 160) i / 160.0 else 1.0
-                val decay = exp(-6.5 * t)
+                val decay = exp(-6.2 * t)
                 val wave = 0.72 * sin(2.0 * PI * freq * t) +
                     0.28 * sin(2.0 * PI * (freq * 2.0) * t)
                 val sample = (wave * attack * decay * volume * Short.MAX_VALUE)
