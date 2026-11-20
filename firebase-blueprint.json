@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Per-user Magic Task profile storing default seeding flag and sound reminder preference.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "seededDefaults": {
+          "type": "boolean",
+          "description": "Whether the 6 pre-set daily and weekend tasks have been seeded."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether UK 9:00 PM feeding and 9:50 PM bedtime voice reminders are enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on updates."
+        }
+      },
+      "required": ["userId", "seededDefaults", "soundEnabled", "createdAt", "updatedAt"]
+    },
+    "MagicTaskItem": {
+      "title": "MagicTaskItem",
+      "description": "A daily feeding task or weekend vitamin/playtime task for nurturing Snowy.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase user UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the task (1-60 chars)."
+        },
+        "badgeName": {
+          "type": "string",
+          "description": "Virtual badge title awarded on completion (1-40 chars)."
+        },
+        "careType": {
+          "type": "string",
+          "enum": ["FEED", "PLAYTIME", "VITAMINS"],
+          "description": "How this task nurtures Snowy: daily feeding or weekend vitamins/playtime."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["spelling", "book", "pencil", "piano", "english", "math", "star", "heart"],
+          "description": "Preset visual icon identifier."
+        },
+        "stardustReward": {
+          "type": "integer",
+          "description": "Stardust points awarded on completion (5-100)."
+        },
+        "activeDays": {
+          "type": "array",
+          "description": "ISO weekdays 1 (Mon) through 7 (Sun) when this task appears."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display ordering index (0-500)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on updates."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "badgeName",
+        "careType",
+        "iconKey",
+        "stardustReward",
+        "activeDays",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TaskCompletion": {
+      "title": "TaskCompletion",
+      "description": "Record of a task completed on a specific UK ISO date, awarding Stardust and a virtual badge.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase user UID."
+        },
+        "taskId": {
+          "type": "string",
+          "description": "ID of the completed task document."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "UK local ISO date string YYYY-MM-DD."
+        },
+        "taskTitle": {
+          "type": "string",
+          "description": "Snapshot of task title when completed."
+        },
+        "badgeName": {
+          "type": "string",
+          "description": "Snapshot of virtual badge name awarded."
+        },
+        "careType": {
+          "type": "string",
+          "enum": ["FEED", "PLAYTIME", "VITAMINS"],
+          "description": "Snapshot of Snowy care type."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["spelling", "book", "pencil", "piano", "english", "math", "star", "heart"],
+          "description": "Snapshot of task icon key."
+        },
+        "stardustEarned": {
+          "type": "integer",
+          "description": "Stardust points awarded for this completion (5-100)."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "taskId",
+        "dateKey",
+        "taskTitle",
+        "badgeName",
+        "careType",
+        "iconKey",
+        "stardustEarned",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and preference document."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/MagicTaskItem" },
+      "description": "User's daily and weekend magical tasks for nurturing Snowy."
+    },
+    "/users/{userId}/completions/{completionId}": {
+      "schema": { "$ref": "#/entities/TaskCompletion" },
+      "description": "Date-keyed completion records powering Snowy's daily care, Stardust, Rainbow Streak, and Virtual Badges."
+    }
+  }
+}

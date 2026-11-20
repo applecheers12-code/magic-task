@@ -1,0 +1,6 @@
+{
+  "name": "Magic Task",
+  "description": "A magical stardust and rainbow daily task app for kids where completing chores nurtures Snowy the fairy owl with badges, stardust, and UK bedtime reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

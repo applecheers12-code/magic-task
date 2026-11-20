@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">Magic Task</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_badges">Badges</string>
+
+    <!-- Auth Screen -->
+    <string name="auth_subtitle">Complete daily tasks to feed Snowy, earn magical badges, and grow your rainbow streak.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="sign_out_cd">Sign out</string>
+
+    <!-- Home Screen & UK Clock -->
+    <string name="uk_clock_cd">Live UK time and reminders</string>
+    <string name="stardust_cd">Total Stardust points</string>
+    <string name="task_done_cd">Task completed</string>
+    <string name="home_empty_tasks">No tasks scheduled for this day yet. Tap Tasks to add one for Snowy!</string>
+    <string name="clock_dialog_desc">At 9:00 PM UK time, Snowy reminds you if no tasks are done yet. At 9:50 PM UK time, Snowy gets sleepy and says good night.</string>
+    <string name="clock_voice_reminders">Magical Voice Reminders</string>
+    <string name="clock_preview_9pm">Preview 9:00 PM Feeding Sound</string>
+    <string name="clock_preview_950pm">Preview 9:50 PM Bedtime Owl</string>
+    <string name="clock_return_live">Return to Live UK Time</string>
+    <string name="clock_live_button">Live</string>
+
+    <!-- Manage Tasks Screen -->
+    <string name="manage_title">Manage Tasks</string>
+    <string name="manage_add_button">Add</string>
+    <string name="filter_all">All</string>
+    <string name="filter_daily">Daily</string>
+    <string name="filter_weekend">Weekend</string>
+    <string name="schedule_sat_sun">Sat &amp; Sun</string>
+    <string name="manage_empty_state">No tasks in this list yet. Tap + Add to create one!</string>
+    <string name="edit_task_cd">Edit %1$s</string>
+    <string name="delete_task_cd">Delete %1$s</string>
+    <string name="delete_task_title">Remove Task?</string>
+    <string name="delete_task_message">Remove \"%1$s\" from Snowy\'s schedule? Earned badges will still be kept.</string>
+
+    <!-- Task Editor Sheet -->
+    <string name="editor_add_title">Add Task</string>
+    <string name="editor_edit_title">Edit Task</string>
+    <string name="editor_task_name_label">Task Name</string>
+    <string name="editor_badge_name_label">Virtual Badge Name</string>
+    <string name="editor_badge_name_hint">e.g. Word Wizard</string>
+    <string name="editor_days_label">Days</string>
+    <string name="editor_stardust_label">Stardust</string>
+
+    <!-- Badges Screen -->
+    <string name="badges_title">Badges</string>
+    <string name="badges_stardust_label">Stardust</string>
+    <string name="badges_rainbow_week_label">Rainbow Days</string>
+    <string name="badges_empty_state">Complete tasks to unlock Snowy\'s magical badges!</string>
+    <string name="badge_earned_count">Earned %1$d×</string>
+    <string name="badge_not_earned_yet">Ready to unlock</string>
+    <string name="badge_detail_earned">Earned %1$d times by completing %2$s (%3$d Stardust total)!</string>
+    <string name="badge_detail_locked">Complete \"%1$s\" to unlock this magical badge for Snowy!</string>
+
+    <!-- Common Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+</resources>
