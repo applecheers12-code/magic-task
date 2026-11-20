@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.CareType
 import com.example.data.DayStreakInfo
@@ -619,6 +620,14 @@ private fun UkClockReminderDialog(
                         Text(stringResource(R.string.clock_return_live))
                     }
                 }
+
+                Text(
+                    text = "Magic Task v${BuildConfig.VERSION_NAME}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
         confirmButton = {
