@@ -60,6 +60,32 @@ class MagicSoundEngine(context: Context) {
         }
     }
 
+    /**
+     * Upbeat, joyful dance melody played when all daily tasks are completed.
+     */
+    fun playDanceMelody() {
+        scope.launch {
+            playMelody(
+                notesHz = listOf(
+                    523.25, // C5
+                    659.25, // E5
+                    783.99, // G5
+                    1046.5, // C6
+                    880.0,  // A5
+                    1046.5, // C6
+                    783.99, // G5
+                    659.25, // E5
+                    783.99, // G5
+                    1046.5, // C6
+                    1318.5, // E6
+                    1046.5, // C6
+                ),
+                noteDurationMs = 145,
+                volume = 0.30,
+            )
+        }
+    }
+
     fun playWeeklyEvolutionFanfare() {
         scope.launch {
             playMelody(

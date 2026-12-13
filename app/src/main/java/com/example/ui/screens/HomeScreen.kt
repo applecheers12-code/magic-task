@@ -71,6 +71,7 @@ import com.example.R
 import com.example.data.CareType
 import com.example.data.DayStreakInfo
 import com.example.data.MagicTaskItem
+import com.example.data.SnowyMood
 import com.example.ui.MagicTaskUiState
 import com.example.ui.PreviewOverride
 import com.example.ui.components.SnowyOwlCanvas
@@ -88,6 +89,7 @@ fun HomeScreen(
     onToggleTask: (MagicTaskItem) -> Unit,
     onSelectDay: (Int) -> Unit,
     onToggleSound: (Boolean) -> Unit,
+    onPlayDanceMelody: () -> Unit,
     onPreviewFeeding: () -> Unit,
     onPreviewBedtime: () -> Unit,
     onClearPreview: () -> Unit,
@@ -189,27 +191,31 @@ fun HomeScreen(
                         mood = uiState.snowyMood,
                         growthStage = uiState.snowyGrowthStage,
                         size = 180.dp,
+                        onTapSnowy = if (uiState.snowyMood == SnowyMood.DANCING) onPlayDanceMelody else null,
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    if (uiState.snowyStatusLine != null) {
+                        Spacer(modifier = Modifier.height(6.dp))
 
-                    // Glowing Nurturing Status Pill
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-                        shadowElevation = 2.dp,
-                        border = BorderStroke(
-                            1.2.dp,
-                            Brush.horizontalGradient(RainbowSpectrum),
-                        ),
-                    ) {
-                        Text(
-                            text = uiState.snowyStatusLine,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp),
-                        )
+                        // Glowing Nurturing Status Pill (hidden once all tasks are completed!)
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                            shadowElevation = 2.dp,
+                            border = BorderStroke(
+                                1.2.dp,
+                                Brush.horizontalGradient(RainbowSpectrum),
+                            ),
+                            modifier = Modifier.testTag("snowy_status_pill"),
+                        ) {
+                            Text(
+                                text = uiState.snowyStatusLine,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp),
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -455,7 +461,8 @@ private fun SimpleMagicTaskCard(
     val careType = task.careTypeEnum()
 
     Surface(
-        onClick = onToggle,
+        onClick = { if (!isCompleted) onToggle() },
+        enabled = !isCompleted,
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = if (bedtimeMode) 0.92f else 0.98f),
         border = BorderStroke(1.5.dp, borderColor),

@@ -60,10 +60,12 @@
 
     <!-- Celebration & Weekly Evolution Dialogs -->
     <string name="badge_earned_heading">Badge Earned!</string>
+    <string name="daily_all_done_congrats">Congratulations! All tasks completed.</string>
     <string name="evolution_title">Snowy Grew Up!</string>
     <string name="action_yay">Yay!</string>
     <string name="action_hooray">Hooray!</string>
     <string name="action_replay">Replay</string>
+    <string name="action_dance_tune">Dance Tune</string>
 
     <!-- Common Actions -->
     <string name="action_save">Save</string>

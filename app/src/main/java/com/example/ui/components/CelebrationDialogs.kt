@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
@@ -1016,6 +1017,143 @@ fun WeeklyEvolutionDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.action_hooray),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Daily Victory Dance Celebration Pop-Up Dialog:
+ * Plays after the final task's Badge Earned cartoon completes.
+ * Shows Snowy dancing joyfully at its current weekly growth stage with the exact message:
+ * "Congratulations! All tasks completed."
+ */
+@Composable
+fun DailyDanceCelebrationDialog(
+    growthStage: SnowyGrowthStage,
+    onReplayMelody: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+            usePlatformDefaultWidth = false,
+        ),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(30.dp),
+            color = CloudWhite,
+            border = BorderStroke(2.8.dp, Brush.horizontalGradient(VividRainbowGradient)),
+            shadowElevation = 14.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp)
+                .widthIn(max = 384.dp)
+                .testTag("daily_dance_dialog"),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.MusicNote,
+                        contentDescription = null,
+                        tint = EnchantedViolet,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = StardustGold,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.MusicNote,
+                        contentDescription = null,
+                        tint = RainbowCoral,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = stringResource(R.string.daily_all_done_congrats),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = DeepIndigoInk,
+                    textAlign = TextAlign.Center,
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(216.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xFFF3E8FF), Color(0xFFFFFBF4)),
+                            )
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SnowyOwlCanvas(
+                        mood = SnowyMood.DANCING,
+                        growthStage = growthStage,
+                        size = 204.dp,
+                        onTapSnowy = onReplayMelody,
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(
+                        onClick = onReplayMelody,
+                        modifier = Modifier
+                            .height(50.dp)
+                            .testTag("replay_dance_melody_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MusicNote,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text(stringResource(R.string.action_dance_tune))
+                    }
+
+                    Button(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = EnchantedViolet,
+                            contentColor = Color.White,
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp)
+                            .testTag("dismiss_dance_dialog_button"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_yay),
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }

@@ -47,6 +47,11 @@ sealed interface CelebrationEvent {
         override val triggerId: Long = System.currentTimeMillis(),
     ) : CelebrationEvent
 
+    data class DailyDance(
+        val growthStage: SnowyGrowthStage,
+        override val triggerId: Long = System.currentTimeMillis(),
+    ) : CelebrationEvent
+
     data class WeeklyEvolution(
         val totalWeeklyTasks: Int,
         override val triggerId: Long = System.currentTimeMillis(),
@@ -72,7 +77,7 @@ data class MagicTaskUiState(
     val snowyGrowthStage: SnowyGrowthStage = SnowyGrowthStage.STAGE_1_DREAMY_EGG,
     val isWeekComplete: Boolean = false,
     val snowyMood: SnowyMood = SnowyMood.HUNGRY,
-    val snowyStatusLine: String = "Feed Snowy today!",
+    val snowyStatusLine: String? = "Keep feeding me.",
     val bedtimeMode: Boolean = false,
     val activeReminderBanner: String? = null,
     val soundEnabled: Boolean = true,
@@ -100,12 +105,15 @@ class MagicTaskViewModel(
     private val manageFilterFlow = MutableStateFlow(TaskFilter.ALL)
     private val previewOverrideFlow = MutableStateFlow(PreviewOverride.NONE)
 
-    private val _celebrationEvents = MutableSharedFlow<CelebrationEvent>(extraBufferCapacity = 4)
-    val celebrationEvents = _celebrationEvents.asSharedFlow()
+    private val _celebrationQueue = MutableStateFlow<List<CelebrationEvent>>(emptyList())
+    val activeCelebration: StateFlow<CelebrationEvent?> = _celebrationQueue
+        .map { it.firstOrNull() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), null)
 
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessages = _snackbarMessages.asSharedFlow()
 
+    private val inFlightTaskKeys = mutableSetOf<String>()
     private var lastFeedingReminderDateKey: String? = null
     private var lastBedtimeReminderDateKey: String? = null
 
@@ -207,27 +215,29 @@ class MagicTaskViewModel(
             PreviewOverride.NONE -> clock.isApproaching9Pm && todayCompletedCount == 0
         }
 
+        val isSelectedDayComplete = selectedDayTasks.isNotEmpty() &&
+            selectedDayTasks.all { it.id in completedIdsSelected }
+
         val snowyMood = when {
+            effectiveBedtime && selectedDayTasks.isNotEmpty() && !isSelectedDayComplete -> SnowyMood.SAD_BEDTIME
             effectiveBedtime -> SnowyMood.SLEEPY
+            isSelectedDayComplete -> SnowyMood.DANCING
             effectiveFeedingAlert -> SnowyMood.FEEDING_REMINDER
-            weekendTasks.isNotEmpty() && weekendDone == weekendTasks.size && dailyDone == dailyTasks.size -> SnowyMood.WEEKEND_PLAY
             dailyTasks.isNotEmpty() && dailyDone >= dailyTasks.size -> SnowyMood.FED
             else -> SnowyMood.HUNGRY
         }
 
-        val snowyStatusLine = when (snowyMood) {
-            SnowyMood.SLEEPY -> "Snowy is sleepy · Sweet dreams!"
-            SnowyMood.FEEDING_REMINDER -> "Your owl needs feeding!"
-            SnowyMood.WEEKEND_PLAY -> "Snowy had food, vitamins & playtime!"
-            SnowyMood.FED -> if (weekendTasks.isNotEmpty()) {
-                "Snowy is fed! Weekend treats: $weekendDone/${weekendTasks.size}"
-            } else {
-                "Snowy is happily fed for the day!"
-            }
-            SnowyMood.HUNGRY -> if (dailyTasks.isNotEmpty()) {
-                "Feed Snowy: $dailyDone/${dailyTasks.size} Daily Tasks"
-            } else {
+        val snowyStatusLine: String? = when (snowyMood) {
+            SnowyMood.DANCING -> null
+            SnowyMood.SLEEPY -> null
+            SnowyMood.SAD_BEDTIME -> "Keep going tomorrow"
+            SnowyMood.FEEDING_REMINDER,
+            SnowyMood.HUNGRY,
+            SnowyMood.FED,
+            SnowyMood.WEEKEND_PLAY -> if (selectedDayTasks.isEmpty()) {
                 "Add a task to care for Snowy!"
+            } else {
+                "Keep feeding me."
             }
         }
 
@@ -375,64 +385,134 @@ class MagicTaskViewModel(
         previewOverrideFlow.value = PreviewOverride.NONE
     }
 
-    fun replayWeeklyEvolution() {
-        val state = uiState.value
-        if (state.soundEnabled) {
-            soundEngine.playWeeklyEvolutionFanfare()
+    fun playDanceMelody() {
+        if (uiState.value.soundEnabled) {
+            soundEngine.playDanceMelody()
         }
-        _celebrationEvents.tryEmit(
-            CelebrationEvent.WeeklyEvolution(
-                totalWeeklyTasks = state.weeklyTotalCount,
+    }
+
+    fun replayWeeklyEvolution() {
+        enqueueCelebrations(
+            listOf(
+                CelebrationEvent.WeeklyEvolution(
+                    totalWeeklyTasks = uiState.value.weeklyTotalCount,
+                )
             )
         )
     }
 
+    fun dismissCurrentCelebration() {
+        val currentQueue = _celebrationQueue.value
+        if (currentQueue.isEmpty()) return
+        val remaining = currentQueue.drop(1)
+        _celebrationQueue.value = remaining
+        remaining.firstOrNull()?.let { nextEvent ->
+            playSoundForCelebration(nextEvent)
+        }
+    }
+
+    private fun enqueueCelebrations(events: List<CelebrationEvent>) {
+        if (events.isEmpty()) return
+        val wasEmpty = _celebrationQueue.value.isEmpty()
+        _celebrationQueue.value = _celebrationQueue.value + events
+        if (wasEmpty) {
+            playSoundForCelebration(events.first())
+        }
+    }
+
+    private fun playSoundForCelebration(event: CelebrationEvent) {
+        if (!uiState.value.soundEnabled) return
+        when (event) {
+            is CelebrationEvent.TaskBadge -> soundEngine.playSparkleChime()
+            is CelebrationEvent.DailyDance -> soundEngine.playDanceMelody()
+            is CelebrationEvent.WeeklyEvolution -> soundEngine.playWeeklyEvolutionFanfare()
+        }
+    }
+
+    /**
+     * Marks an unchecked task as complete.
+     * Once ticked complete, tasks cannot be unticked to re-feed Snowy for the same day.
+     */
     fun toggleTaskCompletion(task: MagicTaskItem) {
         val state = uiState.value
         val alreadyDone = task.id in state.completedTaskIdsForSelectedDay
-        viewModelScope.launch {
-            repository.toggleCompletion(task, state.selectedDateKey, alreadyDone)
-                .onSuccess { isNowComplete ->
-                    if (isNowComplete) {
-                        val isInCurrentWeek = state.weekStreak.any { it.dateKey == state.selectedDateKey }
-                        val justFinishedEntireWeek = isInCurrentWeek &&
-                            !state.isWeekComplete &&
-                            state.weeklyTotalCount > 0 &&
-                            (state.weeklyCompletedCount + 1) >= state.weeklyTotalCount
+        if (alreadyDone) return
 
-                        if (justFinishedEntireWeek) {
-                            if (state.soundEnabled) {
-                                soundEngine.playWeeklyEvolutionFanfare()
-                            }
-                            _celebrationEvents.tryEmit(
-                                CelebrationEvent.WeeklyEvolution(
-                                    totalWeeklyTasks = state.weeklyTotalCount,
-                                )
-                            )
-                        } else {
-                            if (state.soundEnabled) {
-                                soundEngine.playSparkleChime()
-                            }
+        val flightKey = "${state.selectedDateKey}_${task.id}"
+        if (!inFlightTaskKeys.add(flightKey)) return
+
+        viewModelScope.launch {
+            try {
+                repository.toggleCompletion(task, state.selectedDateKey, currentlyCompleted = false)
+                    .onSuccess { isNowComplete ->
+                        if (isNowComplete) {
+                            val now = System.currentTimeMillis()
+                            val eventsToQueue = mutableListOf<CelebrationEvent>()
+
+                            // 1. Always show the task's Badge Earned Cartoon Pop-Up first
                             val careType = task.careTypeEnum()
                             val careMsg = when (careType) {
                                 CareType.FEED -> "Snowy is munching the yummy star-berry!"
                                 CareType.VITAMINS -> "Snowy is eating glowing heart vitamins!"
                                 CareType.PLAYTIME -> "Snowy loves bouncing & playing!"
                             }
-                            _celebrationEvents.tryEmit(
+                            eventsToQueue.add(
                                 CelebrationEvent.TaskBadge(
                                     badgeName = task.badgeName,
                                     subtitle = careMsg,
                                     stardustDelta = task.stardustReward,
                                     careType = careType,
+                                    triggerId = now,
                                 )
                             )
+
+                            val isInCurrentWeek = state.weekStreak.any { it.dateKey == state.selectedDateKey }
+                            val projectedWeeklyDone = if (isInCurrentWeek) {
+                                state.weeklyCompletedCount + 1
+                            } else {
+                                state.weeklyCompletedCount
+                            }
+                            val projectedStage = SnowyGrowthStage.fromWeeklyProgress(
+                                completed = projectedWeeklyDone,
+                                total = state.weeklyTotalCount,
+                            )
+
+                            // 2. If this was the final task for the day, queue the Daily Victory Dance next!
+                            val remainingUnfinishedForDay = state.selectedDayTasks.count {
+                                it.id != task.id && it.id !in state.completedTaskIdsForSelectedDay
+                            }
+                            if (state.selectedDayTasks.isNotEmpty() && remainingUnfinishedForDay == 0) {
+                                eventsToQueue.add(
+                                    CelebrationEvent.DailyDance(
+                                        growthStage = projectedStage,
+                                        triggerId = now + 1L,
+                                    )
+                                )
+                            }
+
+                            // 3. If this also finishes 100% of the entire UK week, queue the 12-stage Evolution!
+                            val justFinishedEntireWeek = isInCurrentWeek &&
+                                !state.isWeekComplete &&
+                                state.weeklyTotalCount > 0 &&
+                                projectedWeeklyDone >= state.weeklyTotalCount
+                            if (justFinishedEntireWeek) {
+                                eventsToQueue.add(
+                                    CelebrationEvent.WeeklyEvolution(
+                                        totalWeeklyTasks = state.weeklyTotalCount,
+                                        triggerId = now + 2L,
+                                    )
+                                )
+                            }
+
+                            enqueueCelebrations(eventsToQueue)
                         }
                     }
-                }
-                .onFailure { err ->
-                    _snackbarMessages.tryEmit(err.localizedMessage ?: "Couldn't save progress.")
-                }
+                    .onFailure { err ->
+                        _snackbarMessages.tryEmit(err.localizedMessage ?: "Couldn't save progress.")
+                    }
+            } finally {
+                inFlightTaskKeys.remove(flightKey)
+            }
         }
     }
 

@@ -56,6 +56,7 @@ import com.example.auth.signOutFromGoogle
 import com.example.ui.CelebrationEvent
 import com.example.ui.MagicTaskViewModel
 import com.example.ui.components.BadgeEarnedCartoonDialog
+import com.example.ui.components.DailyDanceCelebrationDialog
 import com.example.ui.components.StardustBurstOverlay
 import com.example.ui.components.StardustSkyBackground
 import com.example.ui.components.WeeklyEvolutionDialog
@@ -126,16 +127,10 @@ private fun MagicTaskSignedInShell(uid: String) {
         factory = MagicTaskViewModel.Factory(context, uid),
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val activeCelebration by viewModel.activeCelebration.collectAsStateWithLifecycle()
 
     var currentTab by rememberSaveable { mutableStateOf(MagicTab.HOME) }
-    var activeCelebration by remember { mutableStateOf<CelebrationEvent?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(viewModel) {
-        viewModel.celebrationEvents.collect { event ->
-            activeCelebration = event
-        }
-    }
 
     LaunchedEffect(viewModel) {
         viewModel.snackbarMessages.collect { message ->
@@ -231,6 +226,7 @@ private fun MagicTaskSignedInShell(uid: String) {
                                     onToggleTask = viewModel::toggleTaskCompletion,
                                     onSelectDay = viewModel::selectDay,
                                     onToggleSound = viewModel::toggleSoundEnabled,
+                                    onPlayDanceMelody = viewModel::playDanceMelody,
                                     onPreviewFeeding = viewModel::triggerFeedingPreview,
                                     onPreviewBedtime = viewModel::triggerBedtimePreview,
                                     onClearPreview = viewModel::clearPreviewOverride,
@@ -256,16 +252,21 @@ private fun MagicTaskSignedInShell(uid: String) {
                     }
                 }
 
-                // Joyful Stardust Burst & Cartoon Reward / 12-Stage Weekly Evolution Dialogs
+                // Joyful Stardust Burst & Sequenced Reward / Daily Dance / 12-Stage Weekly Evolution Dialogs
                 StardustBurstOverlay(triggerId = activeCelebration?.triggerId)
 
                 when (val event = activeCelebration) {
                     is CelebrationEvent.TaskBadge -> BadgeEarnedCartoonDialog(
                         event = event,
-                        onDismiss = { activeCelebration = null },
+                        onDismiss = viewModel::dismissCurrentCelebration,
+                    )
+                    is CelebrationEvent.DailyDance -> DailyDanceCelebrationDialog(
+                        growthStage = event.growthStage,
+                        onReplayMelody = viewModel::playDanceMelody,
+                        onDismiss = viewModel::dismissCurrentCelebration,
                     )
                     is CelebrationEvent.WeeklyEvolution -> WeeklyEvolutionDialog(
-                        onDismiss = { activeCelebration = null },
+                        onDismiss = viewModel::dismissCurrentCelebration,
                     )
                     null -> Unit
                 }

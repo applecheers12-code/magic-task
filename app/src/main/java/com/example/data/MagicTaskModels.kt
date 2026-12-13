@@ -37,8 +37,10 @@ enum class SnowyMood {
     HUNGRY,
     FED,
     WEEKEND_PLAY,
+    DANCING,
     FEEDING_REMINDER,
     SLEEPY,
+    SAD_BEDTIME,
 }
 
 enum class SnowyGrowthStage(
